@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin - Requests</h2>
+<p><a href="{{ url_for('admin_logout') }}">Logout</a></p>
+<form method="get" action="{{ url_for('admin_view') }}">
+  <label>Filter by status:</label>
+  <select name="status" onchange="this.form.submit()">
+    <option value="">-- All --</option>
+    <option value="Pending" {% if request.args.get('status')=='Pending' %}selected{% endif %}>Pending</option>
+    <option value="In Progress" {% if request.args.get('status')=='In Progress' %}selected{% endif %}>In Progress</option>
+    <option value="Resolved" {% if request.args.get('status')=='Resolved' %}selected{% endif %}>Resolved</option>
+  </select>
+</form>
+<table>
+  <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Category</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+  <tbody>
+  {% for r in requests %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td>{{ r.requester_name }}</td>
+      <td>{{ r.department }}</td>
+      <td>{{ r.category }}</td>
+      <td>{{ r.status }}</td>
+      <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_update', req_id=r.id) }}">
+          <select name="status">
+            <option value="Pending" {% if r.status=='Pending' %}selected{% endif %}>Pending</option>
+            <option value="In Progress" {% if r.status=='In Progress' %}selected{% endif %}>In Progress</option>
+            <option value="Resolved" {% if r.status=='Resolved' %}selected{% endif %}>Resolved</option>
+          </select>
+          <button type="submit">Update</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">No requests found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
